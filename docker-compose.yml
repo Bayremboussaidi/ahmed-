@@ -1,0 +1,41 @@
+version: "3"
+
+services:
+  frontend:
+    build: ./FrontSide
+    image: rh_f_image_one_11_10
+    container_name: rh_f_container_one_11_10
+    ports:
+      - 3000:3000
+    depends_on:
+      - backend
+
+  backend:
+    build: ./backendSide
+    image: rh_b_image_onew_11_10
+    container_name: rh_b_container_onew_11_10
+    ports:
+      - 3001:3001
+    expose:
+      - 3001
+    depends_on:
+      - dbone1110
+    environment:
+      - DB_HOST=dbone1110
+      - DB_USER=root
+      - DB_PASSWORD=pass
+      - DB_DATABASE=gest_rh_db
+    restart: always
+
+  dbone1110:
+    image: mysql:8.0.33
+    container_name: dbone1110
+    command: --default-authentication-plugin=mysql_native_password
+    environment:
+      - MYSQL_ROOT_PASSWORD=pass
+      - MYSQL_DATABASE=gest_rh_db
+    volumes:
+      - mysql_data:/var/lib/mysql  
+
+volumes:
+  mysql_data:
